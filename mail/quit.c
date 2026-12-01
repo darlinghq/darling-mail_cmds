@@ -1,4 +1,6 @@
-/*
+/*-
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
  * Copyright (c) 1980, 1993
  *	The Regents of the University of California.  All rights reserved.
  *
@@ -10,11 +12,7 @@
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in the
  *    documentation and/or other materials provided with the distribution.
- * 3. All advertising materials mentioning features or use of this software
- *    must display the following acknowledgement:
- *	This product includes software developed by the University of
- *	California, Berkeley and its contributors.
- * 4. Neither the name of the University nor the names of its contributors
+ * 3. Neither the name of the University nor the names of its contributors
  *    may be used to endorse or promote products derived from this software
  *    without specific prior written permission.
  *
@@ -31,17 +29,6 @@
  * SUCH DAMAGE.
  */
 
-#ifndef lint
-#if 0
-static char sccsid[] = "@(#)quit.c	8.2 (Berkeley) 4/28/95";
-#endif
-__attribute__((__used__))
-static const char rcsid[] =
-  "$FreeBSD: src/usr.bin/mail/quit.c,v 1.7 2002/06/30 05:25:06 obrien Exp $";
-#endif /* not lint */
-
-#include <sys/cdefs.h>
-
 #include "rcv.h"
 #include <fcntl.h>
 #include "extern.h"
@@ -56,7 +43,7 @@ static const char rcsid[] =
  * The "quit" command.
  */
 int
-quitcmd()
+quitcmd(void *arg __unused)
 {
 	/*
 	 * If we are sourcing, then return 1 so execute() can handle it.
@@ -73,10 +60,14 @@ quitcmd()
  * Remove the system mailbox, if none saved there.
  */
 void
-quit()
+quit(void)
 {
 	int mcount, p, modify, autohold, anystat, holdbit, nohold;
-	FILE *ibuf = NULL, *obuf = NULL, *fbuf, *rbuf, *abuf;
+#ifdef __APPLE__
+	FILE *ibuf, *obuf, *fbuf, *rbuf, *abuf;
+#else
+	FILE *ibuf, *obuf, *fbuf, *rbuf, *readstat, *abuf;
+#endif
 	struct message *mp;
 	int c, fd;
 	struct stat minfo;
@@ -161,6 +152,12 @@ quit()
 			mp->m_flag |= holdbit;
 	}
 	modify = 0;
+#ifndef __APPLE__
+	if (Tflag != NULL) {
+		if ((readstat = Fopen(Tflag, "w")) == NULL)
+			Tflag = NULL;
+	}
+#endif
 	for (c = 0, p = 0, mp = &message[0]; mp < &message[msgCount]; mp++) {
 		if (mp->m_flag & MBOX)
 			c++;
@@ -168,7 +165,19 @@ quit()
 			p++;
 		if (mp->m_flag & MODIFY)
 			modify++;
+#ifndef __APPLE__
+		if (Tflag != NULL && (mp->m_flag & (MREAD|MDELETED)) != 0) {
+			char *id;
+
+			if ((id = hfield("article-id", mp)) != NULL)
+				fprintf(readstat, "%s\n", id);
+		}
+#endif
 	}
+#ifndef __APPLE__
+	if (Tflag != NULL)
+		(void)Fclose(readstat);
+#endif
 	if (p == msgCount && !modify && !anystat) {
 		printf("Held %d message%s in %s\n",
 			p, p == 1 ? "" : "s", mailname);
@@ -223,7 +232,8 @@ quit()
 			return;
 		}
 		(void)Fclose(obuf);
-		(void)close(open(mbox, O_CREAT | O_TRUNC | O_WRONLY, 0600));
+		if ((fd = open(mbox, O_CREAT | O_TRUNC | O_WRONLY, 0600)) >= 0)
+			(void)close(fd);
 		if ((obuf = Fopen(mbox, "r+")) == NULL) {
 			warn("%s", mbox);
 			(void)Fclose(ibuf);
@@ -327,8 +337,7 @@ newmail:
  * Incorporate the any new mail that we found.
  */
 int
-writeback(res)
-	FILE *res;
+writeback(FILE *res)
 {
 	struct message *mp;
 	int p, c;
@@ -381,17 +390,27 @@ writeback(res)
  * file from the temporary.  Save any new stuff appended to the file.
  */
 void
-edstop()
+edstop(void)
 {
 	int gotcha, c;
 	struct message *mp;
+#ifdef __APPLE__
 	FILE *obuf, *ibuf;
+#else
+	FILE *obuf, *ibuf, *readstat;
+#endif
 	struct stat statb;
 	char tempname[PATHSIZE];
 
 	if (readonly)
 		return;
 	holdsigs();
+#ifndef __APPLE__
+	if (Tflag != NULL) {
+		if ((readstat = Fopen(Tflag, "w")) == NULL)
+			Tflag = NULL;
+	}
+#endif
 	for (mp = &message[0], gotcha = 0; mp < &message[msgCount]; mp++) {
 		if (mp->m_flag & MNEW) {
 			mp->m_flag &= ~MNEW;
@@ -399,9 +418,24 @@ edstop()
 		}
 		if (mp->m_flag & (MODIFY|MDELETED|MSTATUS))
 			gotcha++;
+#ifndef __APPLE__
+		if (Tflag != NULL && (mp->m_flag & (MREAD|MDELETED)) != 0) {
+			char *id;
+
+			if ((id = hfield("article-id", mp)) != NULL)
+				fprintf(readstat, "%s\n", id);
+		}
+#endif
 	}
+#ifdef __APPLE__
 	if (!gotcha)
 		goto done;
+#else
+	if (Tflag != NULL)
+		(void)Fclose(readstat);
+	if (!gotcha || Tflag != NULL)
+		goto done;
+#endif
 	ibuf = NULL;
 	if (stat(mailname, &statb) >= 0 && statb.st_size > mailsize) {
 		int fd;
@@ -467,12 +501,17 @@ edstop()
 	}
 	(void)Fclose(obuf);
 	if (gotcha) {
+#ifdef __APPLE__
 		if (value("keep") == NULL) {
 			(void)rm(mailname);
 			printf("removed\n");
 		} else {	/* leave truncated file there */
 			printf("is empty\n");
 		}
+#else
+		(void)rm(mailname);
+		printf("removed\n");
+#endif
 	} else
 		printf("complete\n");
 	(void)fflush(stdout);

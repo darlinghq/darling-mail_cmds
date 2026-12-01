@@ -1,4 +1,6 @@
-/*
+/*-
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
  * Copyright (c) 1980, 1993
  *	The Regents of the University of California.  All rights reserved.
  *
@@ -10,11 +12,7 @@
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in the
  *    documentation and/or other materials provided with the distribution.
- * 3. All advertising materials mentioning features or use of this software
- *    must display the following acknowledgement:
- *	This product includes software developed by the University of
- *	California, Berkeley and its contributors.
- * 4. Neither the name of the University nor the names of its contributors
+ * 3. Neither the name of the University nor the names of its contributors
  *    may be used to endorse or promote products derived from this software
  *    without specific prior written permission.
  *
@@ -31,17 +29,6 @@
  * SUCH DAMAGE.
  */
 
-#ifndef lint
-#if 0
-static char sccsid[] = "@(#)lex.c	8.2 (Berkeley) 4/20/95";
-#endif
-__attribute__((__used__))
-static const char rcsid[] =
-  "$FreeBSD: src/usr.bin/mail/lex.c,v 1.16 2004/03/06 13:27:59 mikeh Exp $";
-#endif /* not lint */
-
-#include <sys/cdefs.h>
-
 #include "rcv.h"
 #include <errno.h>
 #include <fcntl.h>
@@ -53,7 +40,9 @@ static const char rcsid[] =
  * Lexical processing of commands.
  */
 
-const char	*prompt = "? "; /* Unix standard prompt */
+#ifndef __APPLE__
+static const char	*prompt = "& ";
+#endif
 
 extern const struct cmd cmdtab[];
 extern const char *version;	
@@ -69,8 +58,7 @@ extern const char *version;
  * mail.
  */
 int
-setfile(name)
-	char *name;
+setfile(char *name)
 {
 	FILE *ibuf;
 	int checkmode, i, fd;
@@ -172,7 +160,7 @@ nomail:
  * started reading mail.
  */
 int
-incfile()
+incfile(void)
 {
 	off_t newsize;
 	int omsgCount = msgCount;
@@ -197,27 +185,35 @@ incfile()
 	return (msgCount - omsgCount);
 }
 
-int	*msgvec;
-int	reset_on_stop;			/* do a reset() if stopped */
+static int	*msgvec;
+static int	reset_on_stop;		/* do a reset() if stopped */
 
 /*
  * Interpret user commands one by one.  If standard input is not a tty,
  * print no prompt.
  */
 void
-commands()
+commands(void)
 {
 	int n, eofloop = 0;
+#ifdef __APPLE__
 	char linebuf[PATHSIZE+LINESIZE]; /* make very large to handle maximum pathname in commands */
+#else
+	char linebuf[LINESIZE];
+#endif
 
 	if (!sourcing) {
 		if (signal(SIGINT, SIG_IGN) != SIG_IGN)
 			(void)signal(SIGINT, intr);
-		if (signal(SIGHUP, SIG_IGN) != SIG_IGN)
-			(void)signal(SIGHUP, hangup);
+#ifdef __APPLE__
+		if (!unix2003_compat) {
+#endif
 		(void)signal(SIGTSTP, stop);
 		(void)signal(SIGTTOU, stop);
 		(void)signal(SIGTTIN, stop);
+#ifdef __APPLE__
+		}
+#endif
 	}
 	setexit();
 	for (;;) {
@@ -226,13 +222,19 @@ commands()
 		 * string space, and flush the output.
 		 */
 		if (!sourcing && value("interactive") != NULL) {
+#ifdef __APPLE__
 			char * current_prompt;
+#endif
 			if ((value("autoinc") != NULL) && (incfile() > 0))
 				printf("New mail has arrived.\n");
 			reset_on_stop = 1;
+#ifdef __APPLE__
 			if ((current_prompt = value("prompt")) != NULL) {
 				printf("%s", current_prompt);
 			}
+#else
+			printf("%s", prompt);
+#endif
 		}
 		(void)fflush(stdout);
 		sreset();
@@ -242,7 +244,8 @@ commands()
 		 */
 		n = 0;
 		for (;;) {
-			if (readline(input, &linebuf[n], sizeof(linebuf) - n) < 0) {
+			if (readline(input, &linebuf[n],
+			    sizeof(linebuf) - n) < 0) {
 				if (n == 0)
 					n = -1;
 				break;
@@ -285,9 +288,7 @@ commands()
  * Contxt is non-zero if called while composing mail.
  */
 int
-execute(linebuf, contxt)
-	char linebuf[];
-	int contxt;
+execute(char linebuf[], int contxt)
 {
 	char word[LINESIZE];
 	char *arglist[MAXARGC];
@@ -336,6 +337,7 @@ execute(linebuf, contxt)
 		goto out;
 	}
 
+#ifdef __APPLE__
 	if (debug != 1) {
 		if (value("debug") == NULL) {
 			debug = 0;
@@ -345,6 +347,7 @@ execute(linebuf, contxt)
 	} /* else  ignore debug env var */
 	if (debug)
 		fprintf(stderr, "debug mode: cmd is %s\n", com->c_name);
+#endif
 
 	/*
 	 * See if we should execute the command -- if a conditional
@@ -492,8 +495,7 @@ out:
  * lists to message list functions.
  */
 void
-setmsize(sz)
-	int sz;
+setmsize(int sz)
 {
 
 	if (msgvec != NULL)
@@ -506,9 +508,8 @@ setmsize(sz)
  * to the passed command "word"
  */
 
-__const struct cmd *
-lex(word)
-	char word[];
+const struct cmd *
+lex(char word[])
 {
 	const struct cmd *cp;
 
@@ -534,8 +535,7 @@ lex(word)
  * Return true if yep.
  */
 int
-isprefix(as1, as2)
-	const char *as1, *as2;
+isprefix(const char *as1, const char *as2)
 {
 	const char *s1, *s2;
 
@@ -555,12 +555,10 @@ isprefix(as1, as2)
  * Also, unstack all source files.
  */
 
-int	inithdr;			/* am printing startup headers */
+static int	inithdr;		/* am printing startup headers */
 
-/*ARGSUSED*/
 void
-intr(s)
-	int s;
+intr(int s __unused)
 {
 
 	noreset = 0;
@@ -584,8 +582,7 @@ intr(s)
  * When we wake up after ^Z, reprint the prompt.
  */
 void
-stop(s)
-	int s;
+stop(int s)
 {
 	sig_t old_action = signal(s, SIG_DFL);
 	sigset_t nset;
@@ -603,24 +600,11 @@ stop(s)
 }
 
 /*
- * Branch here on hangup signal and simulate "exit".
- */
-/*ARGSUSED*/
-void
-hangup(s)
-	int s;
-{
-
-	/* nothing to do? */
-	exit(1);
-}
-
-/*
  * Announce the presence of the current Mail version,
  * give the message count, and print a header listing.
  */
 void
-announce()
+announce(void)
 {
 	int vec[2], mdot;
 
@@ -628,7 +612,11 @@ announce()
 	vec[0] = mdot;
 	vec[1] = 0;
 	dot = &message[mdot - 1];
+#ifdef __APPLE__
 	if (msgCount > 0 && value("header") != NULL) {
+#else
+	if (msgCount > 0 && value("noheader") == NULL) {
+#endif
 		inithdr++;
 		headers(vec);
 		inithdr = 0;
@@ -640,8 +628,7 @@ announce()
  * Return a likely place to set dot.
  */
 int
-newfileinfo(omsgCount)
-	int omsgCount;
+newfileinfo(int omsgCount)
 {
 	struct message *mp;
 	int u, n, mdot, d, s;
@@ -658,9 +645,11 @@ newfileinfo(omsgCount)
 		mdot = mp - &message[0] + 1;
 	else
 		mdot = omsgCount + 1;
+#ifdef __APPLE__
 	if (value("header") == NULL) {
 		return (mdot);
 	}
+#endif
 	s = d = 0;
 	for (mp = &message[0], n = 0, u = 0; mp < &message[msgCount]; mp++) {
 		if (mp->m_flag & MNEW)
@@ -704,10 +693,8 @@ newfileinfo(omsgCount)
  * Print the current version number.
  */
 
-/*ARGSUSED*/
 int
-pversion(e)
-	int e;
+pversion(void *arg __unused)
 {
 
 	printf("Version %s\n", version);
@@ -718,8 +705,7 @@ pversion(e)
  * Load a file of user definitions.
  */
 void
-load(name)
-	char *name;
+load(char *name)
 {
 	FILE *in, *oldin;
 
