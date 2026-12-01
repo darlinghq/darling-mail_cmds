@@ -3,22 +3,34 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 46;
+	objectVersion = 70;
 	objects = {
 
 /* Begin PBXAggregateTarget section */
+		2A3351852DC092B800F90BFD /* tests */ = {
+			isa = PBXAggregateTarget;
+			buildConfigurationList = 2A3351862DC092B800F90BFD /* Build configuration list for PBXAggregateTarget "tests" */;
+			buildPhases = (
+				2A33518C2DC092CC00F90BFD /* Install test plist */,
+			);
+			dependencies = (
+				2A3351892DC092BC00F90BFD /* PBXTargetDependency */,
+			);
+			name = tests;
+			packageProductDependencies = (
+			);
+			productName = tests;
+		};
 		FC5B093D1497CF20007519B8 /* executables */ = {
 			isa = PBXAggregateTarget;
 			buildConfigurationList = FC5B093E1497CF20007519B8 /* Build configuration list for PBXAggregateTarget "executables" */;
 			buildPhases = (
+				FC6C98FD149A989300DDCC47 /* ShellScript */,
 			);
 			dependencies = (
-				FC5B09411497CF3B007519B8 /* PBXTargetDependency */,
-				FC5B09431497CF3B007519B8 /* PBXTargetDependency */,
-				FC5B09451497CF3B007519B8 /* PBXTargetDependency */,
 				FC5B09471497CF3B007519B8 /* PBXTargetDependency */,
 				FCD73C7F149803550043B232 /* PBXTargetDependency */,
-				FC5B09491497CF3B007519B8 /* PBXTargetDependency */,
+				2A33518B2DC092C200F90BFD /* PBXTargetDependency */,
 			);
 			name = executables;
 			productName = executables;
@@ -26,12 +38,10 @@
 /* End PBXAggregateTarget section */
 
 /* Begin PBXBuildFile section */
+		2A3351822DC08D3E00F90BFD /* libatf-c.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 2A3351812DC08D3E00F90BFD /* libatf-c.tbd */; };
+		E1B7430525C12521003EC2BC /* util.c in Sources */ = {isa = PBXBuildFile; fileRef = E1B7430425C12521003EC2BC /* util.c */; };
 		FC00B2431497D36800B005A5 /* mail.1 in CopyFiles */ = {isa = PBXBuildFile; fileRef = FC5B08FA1497CF01007519B8 /* mail.1 */; };
 		FC00B2441497D36800B005A5 /* mailx.1 in CopyFiles */ = {isa = PBXBuildFile; fileRef = FC5B08FB1497CF01007519B8 /* mailx.1 */; };
-		FC5B08DB1497CEEC007519B8 /* biff.c in Sources */ = {isa = PBXBuildFile; fileRef = FC5B08D91497CEEC007519B8 /* biff.c */; };
-		FC5B08E21497CEF5007519B8 /* comsat.c in Sources */ = {isa = PBXBuildFile; fileRef = FC5B08E01497CEF5007519B8 /* comsat.c */; };
-		FC5B08E81497CEFC007519B8 /* from.c in Sources */ = {isa = PBXBuildFile; fileRef = FC5B08E61497CEFC007519B8 /* from.c */; };
-		FC5B091C1497CF02007519B8 /* aux.c in Sources */ = {isa = PBXBuildFile; fileRef = FC5B08EB1497CF01007519B8 /* aux.c */; };
 		FC5B091D1497CF02007519B8 /* cmd1.c in Sources */ = {isa = PBXBuildFile; fileRef = FC5B08EC1497CF01007519B8 /* cmd1.c */; };
 		FC5B091E1497CF02007519B8 /* cmd2.c in Sources */ = {isa = PBXBuildFile; fileRef = FC5B08ED1497CF01007519B8 /* cmd2.c */; };
 		FC5B091F1497CF02007519B8 /* cmd3.c in Sources */ = {isa = PBXBuildFile; fileRef = FC5B08EE1497CF01007519B8 /* cmd3.c */; };
@@ -54,36 +64,22 @@
 		FC5B09331497CF02007519B8 /* v7.local.c in Sources */ = {isa = PBXBuildFile; fileRef = FC5B09191497CF02007519B8 /* v7.local.c */; };
 		FC5B09341497CF02007519B8 /* vars.c in Sources */ = {isa = PBXBuildFile; fileRef = FC5B091A1497CF02007519B8 /* vars.c */; };
 		FC5B09351497CF02007519B8 /* version.c in Sources */ = {isa = PBXBuildFile; fileRef = FC5B091B1497CF02007519B8 /* version.c */; };
-		FC5B093C1497CF0B007519B8 /* msgs.c in Sources */ = {isa = PBXBuildFile; fileRef = FC5B09391497CF0B007519B8 /* msgs.c */; };
-		FC5B094B1497D198007519B8 /* libcurses.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = FC5B094A1497D198007519B8 /* libcurses.dylib */; };
-		FC5B094C1497D200007519B8 /* biff.1 in CopyFiles */ = {isa = PBXBuildFile; fileRef = FC5B08D81497CEEC007519B8 /* biff.1 */; };
-		FC5B094D1497D207007519B8 /* comsat.8 in CopyFiles */ = {isa = PBXBuildFile; fileRef = FC5B08DF1497CEF5007519B8 /* comsat.8 */; };
-		FC5B094F1497D23F007519B8 /* com.apple.comsat.plist in CopyFiles */ = {isa = PBXBuildFile; fileRef = FC5B08DE1497CEF5007519B8 /* com.apple.comsat.plist */; };
-		FC5B09501497D249007519B8 /* from.1 in CopyFiles */ = {isa = PBXBuildFile; fileRef = FC5B08E51497CEFC007519B8 /* from.1 */; };
-		FC5B09511497D251007519B8 /* msgs.1 in CopyFiles */ = {isa = PBXBuildFile; fileRef = FC5B09381497CF0B007519B8 /* msgs.1 */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		FC5B09401497CF3B007519B8 /* PBXContainerItemProxy */ = {
+		2A3351882DC092BC00F90BFD /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = FC74594B1497CC7F00E98ADB /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = FC5B089A1497CE0C007519B8;
-			remoteInfo = biff;
+			remoteGlobalIDString = 2A33516F2DC08C8500F90BFD;
+			remoteInfo = mail_sigint_test;
 		};
-		FC5B09421497CF3B007519B8 /* PBXContainerItemProxy */ = {
+		2A33518A2DC092C200F90BFD /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = FC74594B1497CC7F00E98ADB /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = FC5B08B71497CEC7007519B8;
-			remoteInfo = comsat;
-		};
-		FC5B09441497CF3B007519B8 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = FC74594B1497CC7F00E98ADB /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = FC5B08BF1497CECA007519B8;
-			remoteInfo = from;
+			remoteGlobalIDString = 2A3351852DC092B800F90BFD;
+			remoteInfo = tests;
 		};
 		FC5B09461497CF3B007519B8 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -91,13 +87,6 @@
 			proxyType = 1;
 			remoteGlobalIDString = FC5B08C71497CECE007519B8;
 			remoteInfo = mail;
-		};
-		FC5B09481497CF3B007519B8 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = FC74594B1497CC7F00E98ADB /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = FC5B08CF1497CED1007519B8;
-			remoteInfo = msgs;
 		};
 		FCD73C7E149803550043B232 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -116,35 +105,24 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
-		FC5B08991497CE0C007519B8 /* CopyFiles */ = {
+		2A33516E2DC08C8500F90BFD /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
 			dstPath = /usr/share/man/man1/;
 			dstSubfolderSpec = 0;
 			files = (
-				FC5B094C1497D200007519B8 /* biff.1 in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 1;
 		};
-		FC5B08BA1497CEC7007519B8 /* CopyFiles */ = {
+		2A33518C2DC092CC00F90BFD /* Install test plist */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
-			dstPath = /usr/share/man/man8/;
+			dstPath = /AppleInternal/CoreOS/BATS/unit_tests;
 			dstSubfolderSpec = 0;
 			files = (
-				FC5B094D1497D207007519B8 /* comsat.8 in CopyFiles */,
 			);
-			runOnlyForDeploymentPostprocessing = 1;
-		};
-		FC5B08C21497CECA007519B8 /* CopyFiles */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = /usr/share/man/man1/;
-			dstSubfolderSpec = 0;
-			files = (
-				FC5B09501497D249007519B8 /* from.1 in CopyFiles */,
-			);
-			runOnlyForDeploymentPostprocessing = 1;
+			name = "Install test plist";
+			runOnlyForDeploymentPostprocessing = 0;
 		};
 		FC5B08CA1497CECE007519B8 /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
@@ -154,26 +132,6 @@
 			files = (
 				FC00B2431497D36800B005A5 /* mail.1 in CopyFiles */,
 				FC00B2441497D36800B005A5 /* mailx.1 in CopyFiles */,
-			);
-			runOnlyForDeploymentPostprocessing = 1;
-		};
-		FC5B08D21497CED1007519B8 /* CopyFiles */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = /usr/share/man/man1/;
-			dstSubfolderSpec = 0;
-			files = (
-				FC5B09511497D251007519B8 /* msgs.1 in CopyFiles */,
-			);
-			runOnlyForDeploymentPostprocessing = 1;
-		};
-		FC5B094E1497D227007519B8 /* CopyFiles */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 8;
-			dstPath = /System/Library/LaunchDaemons;
-			dstSubfolderSpec = 0;
-			files = (
-				FC5B094F1497D23F007519B8 /* com.apple.comsat.plist in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 1;
 		};
@@ -189,19 +147,10 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		FC5B089B1497CE0D007519B8 /* biff */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = biff; sourceTree = BUILT_PRODUCTS_DIR; };
-		FC5B08BD1497CEC7007519B8 /* comsat */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = comsat; sourceTree = BUILT_PRODUCTS_DIR; };
-		FC5B08C51497CECA007519B8 /* from */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = from; sourceTree = BUILT_PRODUCTS_DIR; };
+		2A3351702DC08C8500F90BFD /* mailx_signal_test */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = mailx_signal_test; sourceTree = BUILT_PRODUCTS_DIR; };
+		2A3351812DC08D3E00F90BFD /* libatf-c.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = "libatf-c.tbd"; path = "Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.4.Internal.sdk/usr/local/lib/libatf-c.tbd"; sourceTree = DEVELOPER_DIR; };
+		E1B7430425C12521003EC2BC /* util.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = util.c; sourceTree = "<group>"; };
 		FC5B08CD1497CECE007519B8 /* mail */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = mail; sourceTree = BUILT_PRODUCTS_DIR; };
-		FC5B08D51497CED1007519B8 /* msgs */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = msgs; sourceTree = BUILT_PRODUCTS_DIR; };
-		FC5B08D81497CEEC007519B8 /* biff.1 */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.man; path = biff.1; sourceTree = "<group>"; };
-		FC5B08D91497CEEC007519B8 /* biff.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = biff.c; sourceTree = "<group>"; };
-		FC5B08DE1497CEF5007519B8 /* com.apple.comsat.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = com.apple.comsat.plist; sourceTree = "<group>"; };
-		FC5B08DF1497CEF5007519B8 /* comsat.8 */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = comsat.8; sourceTree = "<group>"; };
-		FC5B08E01497CEF5007519B8 /* comsat.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = comsat.c; sourceTree = "<group>"; };
-		FC5B08E51497CEFC007519B8 /* from.1 */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.man; path = from.1; sourceTree = "<group>"; };
-		FC5B08E61497CEFC007519B8 /* from.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = from.c; sourceTree = "<group>"; };
-		FC5B08EB1497CF01007519B8 /* aux.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = aux.c; sourceTree = "<group>"; };
 		FC5B08EC1497CF01007519B8 /* cmd1.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = cmd1.c; sourceTree = "<group>"; };
 		FC5B08ED1497CF01007519B8 /* cmd2.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = cmd2.c; sourceTree = "<group>"; };
 		FC5B08EE1497CF01007519B8 /* cmd3.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = cmd3.c; sourceTree = "<group>"; };
@@ -234,32 +183,44 @@
 		FC5B09191497CF02007519B8 /* v7.local.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = v7.local.c; sourceTree = "<group>"; };
 		FC5B091A1497CF02007519B8 /* vars.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = vars.c; sourceTree = "<group>"; };
 		FC5B091B1497CF02007519B8 /* version.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = version.c; sourceTree = "<group>"; };
-		FC5B09381497CF0B007519B8 /* msgs.1 */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.man; path = msgs.1; sourceTree = "<group>"; };
-		FC5B09391497CF0B007519B8 /* msgs.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = msgs.c; sourceTree = "<group>"; };
-		FC5B093A1497CF0B007519B8 /* pathnames.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = pathnames.h; sourceTree = "<group>"; };
-		FC5B094A1497D198007519B8 /* libcurses.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = libcurses.dylib; path = /usr/lib/libcurses.dylib; sourceTree = "<absolute>"; };
 		FCD73C741497F6A00043B232 /* mailx */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = mailx; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		2A33517C2DC08CE800F90BFD /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				mailx_signal_test.c,
+			);
+			target = 2A33516F2DC08C8500F90BFD /* mailx_signal_test */;
+		};
+		2A3351902DC0930600F90BFD /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				mail_cmds.plist,
+			);
+			target = 2A3351852DC092B800F90BFD /* tests */;
+		};
+		2AE9081C2DE7A4C3001FF318 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				mailx_signal_test.c,
+			);
+			target = FC5B08C71497CECE007519B8 /* mail */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		2A3351782DC08CC500F90BFD /* tests */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (2AE9081C2DE7A4C3001FF318 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 2A33517C2DC08CE800F90BFD /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = tests; sourceTree = "<group>"; };
+		2A33518D2DC092EF00F90BFD /* tests */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (2A3351902DC0930600F90BFD /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = tests; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
+
 /* Begin PBXFrameworksBuildPhase section */
-		FC5B08981497CE0C007519B8 /* Frameworks */ = {
+		2A33516D2DC08C8500F90BFD /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		FC5B08B91497CEC7007519B8 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		FC5B08C11497CECA007519B8 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
+				2A3351822DC08D3E00F90BFD /* libatf-c.tbd in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -267,14 +228,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		FC5B08D11497CED1007519B8 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				FC5B094B1497D198007519B8 /* libcurses.dylib in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -288,38 +241,17 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		FC5B08D71497CEEC007519B8 /* biff */ = {
+		2A3351802DC08D3E00F90BFD /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				FC5B08D81497CEEC007519B8 /* biff.1 */,
-				FC5B08D91497CEEC007519B8 /* biff.c */,
+				2A3351812DC08D3E00F90BFD /* libatf-c.tbd */,
 			);
-			path = biff;
-			sourceTree = "<group>";
-		};
-		FC5B08DD1497CEF5007519B8 /* comsat */ = {
-			isa = PBXGroup;
-			children = (
-				FC5B08DE1497CEF5007519B8 /* com.apple.comsat.plist */,
-				FC5B08DF1497CEF5007519B8 /* comsat.8 */,
-				FC5B08E01497CEF5007519B8 /* comsat.c */,
-			);
-			path = comsat;
-			sourceTree = "<group>";
-		};
-		FC5B08E41497CEFC007519B8 /* from */ = {
-			isa = PBXGroup;
-			children = (
-				FC5B08E51497CEFC007519B8 /* from.1 */,
-				FC5B08E61497CEFC007519B8 /* from.c */,
-			);
-			path = from;
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 		FC5B08EA1497CF01007519B8 /* mail */ = {
 			isa = PBXGroup;
 			children = (
-				FC5B08EB1497CF01007519B8 /* aux.c */,
 				FC5B08EC1497CF01007519B8 /* cmd1.c */,
 				FC5B08ED1497CF01007519B8 /* cmd2.c */,
 				FC5B08EE1497CF01007519B8 /* cmd3.c */,
@@ -346,7 +278,9 @@
 				FC5B09071497CF02007519B8 /* send.c */,
 				FC5B09081497CF02007519B8 /* strings.c */,
 				FC5B090A1497CF02007519B8 /* temp.c */,
+				2A3351782DC08CC500F90BFD /* tests */,
 				FC5B090B1497CF02007519B8 /* tty.c */,
+				E1B7430425C12521003EC2BC /* util.c */,
 				FC5B09191497CF02007519B8 /* v7.local.c */,
 				FC5B091A1497CF02007519B8 /* vars.c */,
 				FC5B091B1497CF02007519B8 /* version.c */,
@@ -364,25 +298,12 @@
 			path = misc;
 			sourceTree = "<group>";
 		};
-		FC5B09361497CF0B007519B8 /* msgs */ = {
-			isa = PBXGroup;
-			children = (
-				FC5B09381497CF0B007519B8 /* msgs.1 */,
-				FC5B09391497CF0B007519B8 /* msgs.c */,
-				FC5B093A1497CF0B007519B8 /* pathnames.h */,
-				FC5B094A1497D198007519B8 /* libcurses.dylib */,
-			);
-			path = msgs;
-			sourceTree = "<group>";
-		};
 		FC7459491497CC7F00E98ADB = {
 			isa = PBXGroup;
 			children = (
-				FC5B08D71497CEEC007519B8 /* biff */,
-				FC5B08DD1497CEF5007519B8 /* comsat */,
-				FC5B08E41497CEFC007519B8 /* from */,
 				FC5B08EA1497CF01007519B8 /* mail */,
-				FC5B09361497CF0B007519B8 /* msgs */,
+				2A33518D2DC092EF00F90BFD /* tests */,
+				2A3351802DC08D3E00F90BFD /* Frameworks */,
 				FC7459551497CC7F00E98ADB /* Products */,
 			);
 			sourceTree = "<group>";
@@ -390,12 +311,9 @@
 		FC7459551497CC7F00E98ADB /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				FC5B089B1497CE0D007519B8 /* biff */,
-				FC5B08BD1497CEC7007519B8 /* comsat */,
-				FC5B08C51497CECA007519B8 /* from */,
 				FC5B08CD1497CECE007519B8 /* mail */,
-				FC5B08D51497CED1007519B8 /* msgs */,
 				FCD73C741497F6A00043B232 /* mailx */,
+				2A3351702DC08C8500F90BFD /* mailx_signal_test */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -403,56 +321,23 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		FC5B089A1497CE0C007519B8 /* biff */ = {
+		2A33516F2DC08C8500F90BFD /* mailx_signal_test */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = FC5B08A21497CE0D007519B8 /* Build configuration list for PBXNativeTarget "biff" */;
+			buildConfigurationList = 2A3351752DC08C8500F90BFD /* Build configuration list for PBXNativeTarget "mailx_signal_test" */;
 			buildPhases = (
-				FC5B08971497CE0C007519B8 /* Sources */,
-				FC5B08981497CE0C007519B8 /* Frameworks */,
-				FC5B08991497CE0C007519B8 /* CopyFiles */,
+				2A33516C2DC08C8500F90BFD /* Sources */,
+				2A33516D2DC08C8500F90BFD /* Frameworks */,
+				2A33516E2DC08C8500F90BFD /* CopyFiles */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
-			name = biff;
-			productName = target;
-			productReference = FC5B089B1497CE0D007519B8 /* biff */;
-			productType = "com.apple.product-type.tool";
-		};
-		FC5B08B71497CEC7007519B8 /* comsat */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = FC5B08BB1497CEC7007519B8 /* Build configuration list for PBXNativeTarget "comsat" */;
-			buildPhases = (
-				FC5B08B81497CEC7007519B8 /* Sources */,
-				FC5B08B91497CEC7007519B8 /* Frameworks */,
-				FC5B08BA1497CEC7007519B8 /* CopyFiles */,
-				FC5B094E1497D227007519B8 /* CopyFiles */,
+			name = mailx_signal_test;
+			packageProductDependencies = (
 			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = comsat;
-			productName = target;
-			productReference = FC5B08BD1497CEC7007519B8 /* comsat */;
-			productType = "com.apple.product-type.tool";
-		};
-		FC5B08BF1497CECA007519B8 /* from */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = FC5B08C31497CECA007519B8 /* Build configuration list for PBXNativeTarget "from" */;
-			buildPhases = (
-				FC5B08C01497CECA007519B8 /* Sources */,
-				FC5B08C11497CECA007519B8 /* Frameworks */,
-				FC5B08C21497CECA007519B8 /* CopyFiles */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = from;
-			productName = target;
-			productReference = FC5B08C51497CECA007519B8 /* from */;
+			productName = mail_sigint_test;
+			productReference = 2A3351702DC08C8500F90BFD /* mailx_signal_test */;
 			productType = "com.apple.product-type.tool";
 		};
 		FC5B08C71497CECE007519B8 /* mail */ = {
@@ -468,26 +353,12 @@
 			);
 			dependencies = (
 			);
+			fileSystemSynchronizedGroups = (
+				2A3351782DC08CC500F90BFD /* tests */,
+			);
 			name = mail;
 			productName = target;
 			productReference = FC5B08CD1497CECE007519B8 /* mail */;
-			productType = "com.apple.product-type.tool";
-		};
-		FC5B08CF1497CED1007519B8 /* msgs */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = FC5B08D31497CED1007519B8 /* Build configuration list for PBXNativeTarget "msgs" */;
-			buildPhases = (
-				FC5B08D01497CED1007519B8 /* Sources */,
-				FC5B08D11497CED1007519B8 /* Frameworks */,
-				FC5B08D21497CED1007519B8 /* CopyFiles */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = msgs;
-			productName = target;
-			productReference = FC5B08D51497CED1007519B8 /* msgs */;
 			productType = "com.apple.product-type.tool";
 		};
 		FCD73C731497F6A00043B232 /* mailx */ = {
@@ -517,12 +388,21 @@
 			attributes = {
 				LastUpgradeCheck = 0430;
 				ORGANIZATIONNAME = "Apple Inc.";
+				TargetAttributes = {
+					2A33516F2DC08C8500F90BFD = {
+						CreatedOnToolsVersion = 16.3;
+					};
+					2A3351852DC092B800F90BFD = {
+						CreatedOnToolsVersion = 16.3;
+					};
+				};
 			};
 			buildConfigurationList = FC74594E1497CC7F00E98ADB /* Build configuration list for PBXProject "mail_cmds" */;
 			compatibilityVersion = "Xcode 3.2";
 			developmentRegion = English;
 			hasScannedForEncodings = 0;
 			knownRegions = (
+				English,
 				en,
 			);
 			mainGroup = FC7459491497CC7F00E98ADB;
@@ -531,12 +411,10 @@
 			projectRoot = "";
 			targets = (
 				FC5B093D1497CF20007519B8 /* executables */,
-				FC5B089A1497CE0C007519B8 /* biff */,
-				FC5B08B71497CEC7007519B8 /* comsat */,
-				FC5B08BF1497CECA007519B8 /* from */,
 				FC5B08C71497CECE007519B8 /* mail */,
-				FC5B08CF1497CED1007519B8 /* msgs */,
 				FCD73C731497F6A00043B232 /* mailx */,
+				2A3351852DC092B800F90BFD /* tests */,
+				2A33516F2DC08C8500F90BFD /* mailx_signal_test */,
 			);
 		};
 /* End PBXProject section */
@@ -556,6 +434,24 @@
 			shellScript = ". \"$SRCROOT\"/mail/install-misc.sh";
 			showEnvVarsInLog = 0;
 		};
+		FC6C98FD149A989300DDCC47 /* ShellScript */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 8;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 1;
+			shellPath = /bin/sh;
+			shellScript = ". \"$PROJECT_DIR\"/xcodescripts/install-opensource.sh\n";
+			showEnvVarsInLog = 0;
+		};
 		FCD73C7D149803190043B232 /* ShellScript */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 8;
@@ -567,33 +463,16 @@
 			);
 			runOnlyForDeploymentPostprocessing = 1;
 			shellPath = /bin/sh;
-			shellScript = "ln -f \"$DSTROOT\"/usr/bin/mail \"$DSTROOT\"/usr/bin/\"$PRODUCT_NAME\"";
+			shellScript = "ln -f \"$DSTROOT\"/usr/bin/mail \"$DSTROOT\"/usr/bin/\"$PRODUCT_NAME\"\n";
 			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		FC5B08971497CE0C007519B8 /* Sources */ = {
+		2A33516C2DC08C8500F90BFD /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				FC5B08DB1497CEEC007519B8 /* biff.c in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		FC5B08B81497CEC7007519B8 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				FC5B08E21497CEF5007519B8 /* comsat.c in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		FC5B08C01497CECA007519B8 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				FC5B08E81497CEFC007519B8 /* from.c in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -601,10 +480,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				FC5B091C1497CF02007519B8 /* aux.c in Sources */,
 				FC5B091D1497CF02007519B8 /* cmd1.c in Sources */,
 				FC5B091E1497CF02007519B8 /* cmd2.c in Sources */,
 				FC5B091F1497CF02007519B8 /* cmd3.c in Sources */,
+				E1B7430525C12521003EC2BC /* util.c in Sources */,
 				FC5B09201497CF02007519B8 /* cmdtab.c in Sources */,
 				FC5B09211497CF02007519B8 /* collect.c in Sources */,
 				FC5B09221497CF02007519B8 /* edit.c in Sources */,
@@ -627,14 +506,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		FC5B08D01497CED1007519B8 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				FC5B093C1497CF0B007519B8 /* msgs.c in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		FCD73C701497F6A00043B232 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -645,30 +516,20 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		FC5B09411497CF3B007519B8 /* PBXTargetDependency */ = {
+		2A3351892DC092BC00F90BFD /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = FC5B089A1497CE0C007519B8 /* biff */;
-			targetProxy = FC5B09401497CF3B007519B8 /* PBXContainerItemProxy */;
+			target = 2A33516F2DC08C8500F90BFD /* mailx_signal_test */;
+			targetProxy = 2A3351882DC092BC00F90BFD /* PBXContainerItemProxy */;
 		};
-		FC5B09431497CF3B007519B8 /* PBXTargetDependency */ = {
+		2A33518B2DC092C200F90BFD /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = FC5B08B71497CEC7007519B8 /* comsat */;
-			targetProxy = FC5B09421497CF3B007519B8 /* PBXContainerItemProxy */;
-		};
-		FC5B09451497CF3B007519B8 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = FC5B08BF1497CECA007519B8 /* from */;
-			targetProxy = FC5B09441497CF3B007519B8 /* PBXContainerItemProxy */;
+			target = 2A3351852DC092B800F90BFD /* tests */;
+			targetProxy = 2A33518A2DC092C200F90BFD /* PBXContainerItemProxy */;
 		};
 		FC5B09471497CF3B007519B8 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = FC5B08C71497CECE007519B8 /* mail */;
 			targetProxy = FC5B09461497CF3B007519B8 /* PBXContainerItemProxy */;
-		};
-		FC5B09491497CF3B007519B8 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = FC5B08CF1497CED1007519B8 /* msgs */;
-			targetProxy = FC5B09481497CF3B007519B8 /* PBXContainerItemProxy */;
 		};
 		FCD73C7F149803550043B232 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -683,26 +544,64 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		FC5B08A41497CE0D007519B8 /* Release */ = {
+		2A3351742DC08C8500F90BFD /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				INSTALL_PATH = /AppleInternal/Tests/mail_cmds;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.4;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx.internal;
 			};
 			name = Release;
 		};
-		FC5B08BC1497CEC7007519B8 /* Release */ = {
+		2A3351872DC092B800F90BFD /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				GCC_WARN_64_TO_32_BIT_CONVERSION = NO;
-				INSTALL_PATH = /usr/libexec;
-				PRODUCT_NAME = comsat;
-			};
-			name = Release;
-		};
-		FC5B08C41497CECA007519B8 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				PRODUCT_NAME = from;
+				CODE_SIGN_STYLE = Automatic;
+				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = Release;
 		};
@@ -711,13 +610,6 @@
 			buildSettings = {
 				GCC_WARN_64_TO_32_BIT_CONVERSION = NO;
 				PRODUCT_NAME = mail;
-			};
-			name = Release;
-		};
-		FC5B08D41497CED1007519B8 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				PRODUCT_NAME = msgs;
 			};
 			name = Release;
 		};
@@ -761,26 +653,18 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		FC5B08A21497CE0D007519B8 /* Build configuration list for PBXNativeTarget "biff" */ = {
+		2A3351752DC08C8500F90BFD /* Build configuration list for PBXNativeTarget "mailx_signal_test" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				FC5B08A41497CE0D007519B8 /* Release */,
+				2A3351742DC08C8500F90BFD /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		FC5B08BB1497CEC7007519B8 /* Build configuration list for PBXNativeTarget "comsat" */ = {
+		2A3351862DC092B800F90BFD /* Build configuration list for PBXAggregateTarget "tests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				FC5B08BC1497CEC7007519B8 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		FC5B08C31497CECA007519B8 /* Build configuration list for PBXNativeTarget "from" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				FC5B08C41497CECA007519B8 /* Release */,
+				2A3351872DC092B800F90BFD /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -789,14 +673,6 @@
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				FC5B08CC1497CECE007519B8 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		FC5B08D31497CED1007519B8 /* Build configuration list for PBXNativeTarget "msgs" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				FC5B08D41497CED1007519B8 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

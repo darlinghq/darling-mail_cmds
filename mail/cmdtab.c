@@ -1,4 +1,6 @@
-/*
+/*-
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
  * Copyright (c) 1980, 1993
  *	The Regents of the University of California.  All rights reserved.
  *
@@ -10,11 +12,7 @@
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in the
  *    documentation and/or other materials provided with the distribution.
- * 3. All advertising materials mentioning features or use of this software
- *    must display the following acknowledgement:
- *	This product includes software developed by the University of
- *	California, Berkeley and its contributors.
- * 4. Neither the name of the University nor the names of its contributors
+ * 3. Neither the name of the University nor the names of its contributors
  *    may be used to endorse or promote products derived from this software
  *    without specific prior written permission.
  *
@@ -30,17 +28,6 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
  * SUCH DAMAGE.
  */
-
-#ifndef lint
-#if 0
-static char sccsid[] = "@(#)cmdtab.c	8.1 (Berkeley) 6/6/93";
-#endif
-__attribute__((__used__))
-static const char rcsid[] =
-  "$FreeBSD: src/usr.bin/mail/cmdtab.c,v 1.6 2002/06/30 05:25:06 obrien Exp $";
-#endif /* not lint */
-
-#include <sys/cdefs.h>
 
 #include "def.h"
 #include "extern.h"
@@ -65,10 +52,10 @@ const struct cmd cmdtab[] = {
 	{ "top",	top,		MSGLIST,	0,	MMNDEL	},
 	{ "touch",	stouch,		W|MSGLIST,	0,	MMNDEL	},
 	{ "preserve",	preserve,	W|MSGLIST,	0,	MMNDEL	},
-	{ "delete",	delete,		W|P|MSGLIST,	0,	MMNDEL	},
+	{ "delete",	deletecmd,	W|P|MSGLIST,	0,	MMNDEL	},
 	{ "dp",		deltype,	W|MSGLIST,	0,	MMNDEL	},
 	{ "dt",		deltype,	W|MSGLIST,	0,	MMNDEL	},
-	{ "undelete",	undelete_messages, P|MSGLIST,	MDELETED,MMNDEL },
+	{ "undelete",	undeletecmd, 	P|MSGLIST,	MDELETED,MMNDEL },
 	{ "unset",	unset,		M|RAWLIST,	1,	1000 	},
 	{ "mail",	sendmail,	R|M|I|STRLIST,	0,	0 	},
 	{ "mbox",	mboxit,		W|MSGLIST,	0,	0 	},
@@ -79,11 +66,15 @@ const struct cmd cmdtab[] = {
 	{ "unread",	unread,		MSGLIST,	0,	MMNDEL	},
 	{ "!",		shell,		I|STRLIST,	0,	0	},
 	{ "copy",	copycmd,	M|STRLIST,	0,	0 	},
+#ifdef __APPLE__
 	{ "Copy",	Capcopycmd,	MSGLIST,	0,	0 	},
+#endif
 	{ "chdir",	schdir,		M|RAWLIST,	0,	1 	},
 	{ "cd",		schdir,		M|RAWLIST,	0,	1 	},
 	{ "save",	save,		STRLIST,	0,	0	},
+#ifdef __APPLE__
 	{ "Save",	Capsave,	STRLIST,	0,	0	},
+#endif
 	{ "source",	source,		M|RAWLIST,	1,	1	},
 	{ "set",	set,		M|RAWLIST,	0,	1000 	},
 	{ "shell",	dosh,		I|NOLIST,	0,	0 	},
@@ -92,12 +83,16 @@ const struct cmd cmdtab[] = {
 	{ "write",	swrite,		STRLIST,	0,	0 	},
 	{ "from",	from,		MSGLIST,	0,	MMNORM	},
 	{ "file",	file,		T|M|RAWLIST,	0,	1 	},
+#ifdef __APPLE__
 	{ "followup",	followup,	MSGLIST,	0,	0 	},
+#endif
 	{ "folder",	file,		T|M|RAWLIST,	0,	1 	},
 	{ "folders",	folders,	T|M|NOLIST,	0,	0 	},
+#ifdef __APPLE__
 	{ "Followup",	Capfollowup,	MSGLIST,	0,	0 	},
 	{ "|",		mailpipe,	STRLIST,	0,	0 	},
 	{ "pipe",	mailpipe,	STRLIST,	0,	0 	},
+#endif
 	{ "?",		help,		M|NOLIST,	0,	0 	},
 	{ "z",		scroll,		M|STRLIST,	0,	0 	},
 	{ "headers",	headers,	MSGLIST,	0,	MMNDEL	},
