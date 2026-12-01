@@ -1,4 +1,6 @@
 /*-
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
  * Copyright (c) 1992, 1993
  *	The Regents of the University of California.  All rights reserved.
  *
@@ -10,11 +12,7 @@
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in the
  *    documentation and/or other materials provided with the distribution.
- * 3. All advertising materials mentioning features or use of this software
- *    must display the following acknowledgement:
- *	This product includes software developed by the University of
- *	California, Berkeley and its contributors.
- * 4. Neither the name of the University nor the names of its contributors
+ * 3. Neither the name of the University nor the names of its contributors
  *    may be used to endorse or promote products derived from this software
  *    without specific prior written permission.
  *
@@ -29,21 +27,14 @@
  * LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
  * SUCH DAMAGE.
- *
- *	@(#)extern.h	8.2 (Berkeley) 4/20/95 
- *
- * $FreeBSD: src/usr.bin/mail/extern.h,v 1.9 2004/02/29 20:44:44 mikeh Exp $
  */
 
-#ifndef EXTERN_H
-#define EXTERN_H
-
 struct name *cat(struct name *, struct name *);
-struct name *delname(struct name *, char []);
+struct name *delname(struct name *, char *);
 struct name *elide(struct name *);
-struct name *extract(char [], int);
+struct name *extract(char *, int);
 struct name *gexpand(struct name *, struct grouphead *, int, int);
-struct name *nalloc(char [], int);
+struct name *nalloc(char *, int);
 struct name *outof(struct name *, FILE *, struct header *);
 struct name *put(struct name *, struct name *);
 struct name *tailof(struct name *);
@@ -55,16 +46,18 @@ FILE	*collect(struct header *, int);
 char	*copyin(char *, char **);
 char	*detract(struct name *, int);
 char	*expand(char *);
+#ifdef __APPLE__
 char	*getauthor(char *);
+#endif
 char	*getdeadletter(void);
-char	*getname(int);
+char	*getname(uid_t);
 char	*hfield(const char *, struct message *);
 FILE	*infix(struct header *, FILE *);
-char	*ishfield(char [], char *, const char *);
+char	*ishfield(char *, char *, const char *);
 char	*name1(struct message *, int);
 char	*nameof(struct message *, int);
 char	*nextword(char *, char *);
-char	*readtty(const char *, char []);
+char	*readtty(const char *, char *);
 char 	*reedit(char *);
 FILE	*run_editor(FILE *, off_t, int, int);
 char	*salloc(int);
@@ -72,21 +65,25 @@ char	*savestr(char *);
 FILE	*setinput(struct message *);
 char	*skin(char *);
 char	*skip_comment(char *);
+#ifdef __APPLE__
 char	*snarf(char [], int *, int);
+#else
+char	*snarf(char *, int *);
+#endif
 char	*username(void);
 char	*value(const char *);
 char	*vcopy(const char *);
-char	*yankword(char *, char []);
-char	*yanklogin(char *, char []);
+char	*yankword(char *, char *);
+char	*yanklogin(char *, char *);
 int	 Fclose(FILE *);
-int	 More(int *);
+int	 More(void *);
 int	 Pclose(FILE *);
-int	 Respond(int *);
-int	 Type(int *);
-int	 doRespond(int []);
+int	 Respond(void *);
+int	 Type(void *);
+int	 doRespond(int *);
 int	 dorespond(int *);
 void	 alter(char *);
-int	 alternates(char **);
+int	 alternates(void *);
 void	 announce(void);
 int	 append(struct message *, FILE *);
 int	 argcount(char **);
@@ -96,173 +93,180 @@ void	 brokpipe(int);
 int	 charcount(char *, int);
 int	 check(int, int);
 void	 clob1(int);
-int	 clobber(char **);
+int	 clobber(void *);
 void	 close_all_files(void);
 int	 cmatch(char *, char *);
 void	 collhup(int);
 void	 collint(int);
 void	 collstop(int);
 void	 commands(void);
-int	 copycmd(char []);
-int	 Capcopycmd(char []);
-int	 core(void);
+int	 copycmd(void *v);
+#ifdef __APPLE__
+int	 Capcopycmd(void *);
+#endif
+int	 core(void *);
 int	 count(struct name *);
-int	 delete(int []);
-int	 delm(int []);
-int	 deltype(int []);
+int	 deletecmd(void *);
+int	 delm(int *);
+int	 deltype(void *);
 void	 demail(void);
 int	 diction(const void *, const void *);
-int	 dosh(char *);
-int	 echo(char **);
+int	 dosh(void *);
+int	 echo(void *);
 int	 edit1(int *, int);
-int	 editor(int *);
+int	 editor(void *);
 void	 edstop(void);
-int	 elsecmd(void);
-int	 endifcmd(void);
+int	 elsecmd(void *);
+int	 endifcmd(void *);
 int	 evalcol(int);
-int	 execute(char [], int);
-int	 exwrite(char [], FILE *, int);
+int	 execute(char *, int);
+int	 exwrite(char *, FILE *, int);
 void	 fail(const char *, const char *);
-int	 file(char **);
+int	 file(void *);
 struct grouphead *
-	 findgroup(char []);
+	 findgroup(char *);
 void	 findmail(char *, char *, int);
 int	 first(int, int);
 void	 fixhead(struct header *, struct name *);
 void	 fmt(const char *, struct name *, FILE *, int);
-int	 folders(void);
-int	 followup(int *);
-int	 Capfollowup(int *);
-int	 forward(char [], FILE *, char *, int);
+int	 folders(void *);
+#ifdef __APPLE__
+int	 followup(void *);
+int	 Capfollowup(void *);
+#endif
+int	 forward(char *, FILE *, char *, int);
 void	 free_child(int);
-int	 from(int *);
+int	 from(void *);
 off_t	 fsize(FILE *);
 int	 getfold(char *, int);
-int	 gethfield(FILE *, char [], int, char **);
+int	 gethfield(FILE *, char *, int, char **);
 int	 getmsglist(char *, int *, int);
-int	 getrawlist(char [], char **, int);
-int	 getuserid(char []);
+int	 getrawlist(char *, char **, int);
+uid_t	 getuserid(char *);
 int	 grabh(struct header *, int);
-int	 group(char **);
-void	 hangup(int);
+int	 group(void *);
 int	 hash(const char *);
 void	 hdrstop(int);
-int	 headers(int *);
-int	 help(void);
+int	 headers(void *);
+int	 help(void *);
 void	 holdsigs(void);
-int	 ifcmd(char **);
+int	 ifcmd(void *);
 int	 igcomp(const void *, const void *);
-int	 igfield(char *[]);
-int	 ignore1(char *[], struct ignoretab *, const char *);
+int	 igfield(void *);
+int	 ignore1(char **, struct ignoretab *, const char *);
 int	 igshow(struct ignoretab *, const char *);
 int	 inc(void *);
 int	 incfile(void);
 void	 intr(int);
-int	 isdate(char []);
-int	 isdir(char []);
+int	 isdate(char *);
+int	 isdir(char *);
 int	 isfileaddr(char *);
-int	 ishead(char []);
-int	 isign(const char *, struct ignoretab []);
+int	 ishead(char *);
+int	 isign(const char *, struct ignoretab [2]);
 int	 isprefix(const char *, const char *);
 void	 istrncpy(char *, const char *, size_t);
-__const struct cmd *
-	 lex(char []);
+const struct cmd *
+	 lex(char *);
 void	 load(char *);
 struct var *
 	 lookup(const char *);
 int	 mail(struct name *,
 	    struct name *, struct name *, struct name *, char *, char *);
 void	 mail1(struct header *, int);
-int	 mailpipe(char []);
+#ifdef __APPLE__
+int	 mailpipe(void *);
+#endif
 void	 makemessage(FILE *, int);
 void	 mark(int);
-int	 markall(char [], int);
+int	 markall(char *, int);
 int	 matchsender(char *, int);
 int	 matchfield(char *, int);
-int	 mboxit(int []);
+int	 mboxit(void *);
 int	 member(char *, struct ignoretab *);
 void	 mesedit(FILE *, int);
-void	 mespipe(FILE *, char []);
-int	 messize(int *);
+void	 mespipe(FILE *, char *);
+int	 messize(void *);
 int	 metamess(int, int);
-int	 more(int *);
+int	 more(void *);
 int	 newfileinfo(int);
-int	 next(int *);
-int	 null(int);
-void	 parse(char [], struct headline *, char []);
-int	 pcmdlist(void);
-int	 pdot(void);
+int	 next(void *);
+int	 null(void *);
+void	 parse(char *, struct headline *, char *);
+int	 pcmdlist(void *);
+int	 pdot(void *);
 void	 prepare_child(sigset_t *, int, int);
-int	 preserve(int *);
+int	 preserve(void *);
 void	 prettyprint(struct name *);
-void	 printgroup(char []);
+void	 printgroup(char *);
 void	 printhead(int);
 int	 puthead(struct header *, FILE *, int);
 int	 putline(FILE *, char *, int);
-int	 pversion(int);
+int	 pversion(void *);
 void	 quit(void);
-int	 quitcmd(void);
+int	 quitcmd(void *);
 int	 readline(FILE *, char *, int);
 void	 register_file(FILE *, int, int);
 void	 regret(int);
 void	 relsesigs(void);
-int	 respond(int *);
-int	 retfield(char *[]);
-int	 rexit(int);
+int	 respond(void *);
+int	 retfield(void *);
+int	 rexit(void *);
 int	 rm(char *);
-int	 run_command(char *, sigset_t *, int, int, char *, char *, char *);
-int	 save(char []);
-int	 Capsave(char []);
-int	 save1(char [], int, const char *, struct ignoretab *);
+int	 run_command(char *, sigset_t *, int, int, ...);
+int	 save(void *v);
+#ifdef __APPLE__
+int	 Capsave(void *);
+#endif
+int	 save1(char *, int, const char *, struct ignoretab *);
 void	 savedeadletter(FILE *);
-int	 saveigfield(char *[]);
-int	 savemail(char [], FILE *);
-int	 saveretfield(char *[]);
+int	 saveigfield(void *);
+int	 savemail(char *, FILE *);
+int	 saveretfield(void *);
 int	 scan(char **);
 void	 scaninit(void);
-int	 schdir(char **);
+int	 schdir(void *);
 int	 screensize(void);
-int	 scroll(char []);
+int	 scroll(void *);
 int	 sendmessage(struct message *, FILE *, struct ignoretab *, char *);
-int	 sendmail(char *);
-int	 set(char **);
+int	 sendmail(void *);
+int	 set(void *);
 int	 setfile(char *);
 void	 setmsize(int);
 void	 setptr(FILE *, off_t);
 void	 setscreensize(void);
-int	 shell(char *);
+int	 shell(void *);
 void	 sigchild(int);
 void	 sort(char **);
-int	 source(char **);
+int	 source(void *);
 void	 spreserve(void);
 void	 sreset(void);
-int	 start_command(char *, sigset_t *, int, int, char *, char *, char *);
+int	 start_command(char *, sigset_t *, int, int, ...);
 void	 statusput(struct message *, FILE *, char *);
 void	 stop(int);
-int	 stouch(int []);
-int	 swrite(char []);
+int	 stouch(void *);
+int	 swrite(void *);
 void	 tinit(void);
-int	 top(int *);
+int	 top(void *);
 void	 touch(struct message *);
 void	 ttyint(int);
 void	 ttystop(int);
-int	 type(int *);
+int	 type(void *);
 int	 type1(int *, int, int);
-int	 undelete_messages(int *);
+int	 undeletecmd(void *);
 void	 unmark(int);
 char	**unpack(struct name *);
-int	 unread(int []);
+int	 unread(void *);
 void	 unregister_file(FILE *);
-int	 unset(char **);
+int	 unset(void *);
 int	 unstack(void);
-void	 v_free(char *);
-int	 visual(int *);
+void	 vfree(char *);
+int	 visual(void *);
 int	 wait_child(int);
 int	 wait_command(int);
 int	 writeback(FILE *);
 
 extern char *__progname;
 extern char *tmpdir;
-
-#endif /* EXTERN_H */
-
+#ifdef __APPLE__
+extern int unix2003_compat;
+#endif

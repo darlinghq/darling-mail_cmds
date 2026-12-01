@@ -1,4 +1,6 @@
-/*
+/*-
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
  * Copyright (c) 1980, 1993
  *	The Regents of the University of California.  All rights reserved.
  *
@@ -10,11 +12,7 @@
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in the
  *    documentation and/or other materials provided with the distribution.
- * 3. All advertising materials mentioning features or use of this software
- *    must display the following acknowledgement:
- *	This product includes software developed by the University of
- *	California, Berkeley and its contributors.
- * 4. Neither the name of the University nor the names of its contributors
+ * 3. Neither the name of the University nor the names of its contributors
  *    may be used to endorse or promote products derived from this software
  *    without specific prior written permission.
  *
@@ -31,43 +29,74 @@
  * SUCH DAMAGE.
  */
 
-#include <sys/cdefs.h>
-#ifndef lint
-__unused static char copyright[] =
-"@(#) Copyright (c) 1980, 1993\n\
-	The Regents of the University of California.  All rights reserved.\n";
-#endif /* not lint */
-
-#ifndef lint
-#if 0
-static char sccsid[] = "@(#)main.c	8.2 (Berkeley) 4/20/95";
-#endif
-__unused static const char rcsid[] =
-  "$FreeBSD: src/usr.bin/mail/main.c,v 1.14 2004/02/29 20:44:44 mikeh Exp $";
-#endif /* not lint */
-
-#include <sys/cdefs.h>
+#ifdef __APPLE__
 #include <sys/ioctl.h>
-
-#define EXTERN
+#endif
 #include "rcv.h"
 #include <fcntl.h>
 #include "extern.h"
+
+#ifdef __APPLE__
+#include "get_compat.h"
+
+int unix2003_compat;
+#endif
 
 /*
  * Mail -- a mail program
  *
  * Startup -- interface with user.
  */
+int	msgCount;
+int	rcvmode;
+int	sawcom;
+char	*Tflag;
+int	senderr;
+int	edit;
+int	readonly;
+int	noreset;
+int	sourcing;
+int	loading;
+int	cond;
+FILE	*itf;
+FILE	*otf;
+int	image;
+FILE	*input;
+char	mailname[PATHSIZE];
+char	prevfile[PATHSIZE];
+char	*homedir;
+char	*myname;
+off_t	mailsize;
+int	lexnumber;
+char	lexstring[STRINGLEN];
+int	regretp;
+int	regretstack[REGDEP];
+char	*string_stack[REGDEP];
+int	numberstack[REGDEP];
+struct	message	*dot;
+struct	message	*message;
+struct	var	*variables[HSHSIZE];
+struct	grouphead	*groups[HSHSIZE];
+struct	ignoretab	ignore[2];
 
-jmp_buf	hdrjmp;
+struct	ignoretab	saveignore[2];
+
+struct	ignoretab	ignoreall[2];
+char	**altnames;
+int	debug;
+int	screenwidth;
+int	screenheight;
+
+int	realscreenheight;
+
+jmp_buf	srbuf;
+
+static jmp_buf	hdrjmp;
 
 extern const char *version;
 
 int
-main(argc, argv)
-	int argc;
-	char *argv[];
+main(int argc, char *argv[])
 {
 	int i;
 	struct name *to, *cc, *bcc, *smopts;
@@ -75,6 +104,10 @@ main(argc, argv)
 	char *ef, *rc;
 	char nosrc = 0;
 	sig_t prevint;
+
+#ifdef __APPLE__
+	unix2003_compat = COMPAT_MODE("bin/mailx", "Unix2003");
+#endif
 
 	/*
 	 * Set up a reasonable environment.
@@ -86,6 +119,7 @@ main(argc, argv)
 		assign("interactive", "");
 	image = -1;
 
+#ifdef __APPLE__
 	/* Define defaults for internal variables, based on Unix 2003 standard  */
 	/* noallnet			allnet  off	*/
 	/* noappend			append off	*/
@@ -118,6 +152,7 @@ main(argc, argv)
 	/* noshowto			showto off	*/
 	/* nosign			sign off	*/
 	/* noSign			Sign off	*/
+#endif
 
 	/*
 	 * Now, determine how we are being used.
@@ -132,8 +167,25 @@ main(argc, argv)
 	bcc = NULL;
 	smopts = NULL;
 	subject = NULL;
+#ifdef __APPLE__
 	while ((i = getopt(argc, argv, "FEHINb:c:edfins:u:v")) != -1) {
+#else
+	while ((i = getopt(argc, argv, "FEHINT:b:c:edfins:u:v")) != -1) {
+#endif
 		switch (i) {
+#ifndef __APPLE__
+		case 'T':
+			/*
+			 * Next argument is temp file to write which
+			 * articles have been read/deleted for netnews.
+			 */
+			Tflag = optarg;
+			if ((i = open(Tflag, O_CREAT | O_TRUNC | O_WRONLY,
+			    0600)) < 0)
+				err(1, "%s", Tflag);
+			(void)close(i);
+			break;
+#endif
 		case 'u':
 			/*
 			 * Next argument is person to pretend to be.
@@ -149,7 +201,11 @@ main(argc, argv)
 			assign("ignore", "");
 			break;
 		case 'd':
+#ifdef __APPLE__
 			debug = 1; /* 1 -> set from command line; disables env var [no]debug */
+#else
+			debug++;
+#endif
 			break;
 		case 'e':
 			/*
@@ -178,6 +234,7 @@ main(argc, argv)
 			subject = optarg;
 			break;
 		case 'f':
+#ifdef __APPLE__
 			/*
 			 * User is specifying file to "edit" with Mail,
 			 * as opposed to reading system mailbox.
@@ -185,6 +242,21 @@ main(argc, argv)
 			 * is specified after the arguments.
 			 */
 			ef = "&";
+#else
+			/*
+			 * User is specifying file to "edit" with Mail,
+			 * as opposed to reading system mailbox.
+			 * If no argument is given after -f, we read his
+			 * mbox file.
+			 *
+			 * getopt() can't handle optional arguments, so here
+			 * is an ugly hack to get around it.
+			 */
+			if ((argv[optind] != NULL) && (argv[optind][0] != '-'))
+				ef = argv[optind++];
+			else
+				ef = "&";
+#endif
 			break;
 		case 'n':
 			/*
@@ -196,7 +268,11 @@ main(argc, argv)
 			/*
 			 * Avoid initial header printing.
 			 */
+#ifdef __APPLE__
 			assign("quiet", "");
+#else
+			assign("noheader", "");
+#endif
 			break;
 		case 'v':
 			/*
@@ -229,16 +305,26 @@ main(argc, argv)
 			assign("dontsendempty", "");
 			break;
 		case '?':
+#ifdef __APPLE__
 			fprintf(stderr, "\
-Usage: %s [-EiInv] [-s subject] [-c cc-addr] [-b bcc-addr] [-F] to-addr ...\n\
-       %s [-EHiInNv] [-F] -f [name]\n\
-       %s [-EHiInNv] [-F] [-u user]\n\
-       %s -e [-f name]\n\
-       %s -H\n",__progname,
-			    __progname, __progname, __progname, __progname);
+Usage: %s [-dEiInv] [-s subject] [-c cc-addr] [-b bcc-addr] [-F] to-addr ...\n\
+       %s [-dEHiInNv] [-F] -f [name]\n\
+       %s [-dEHiInNv] [-F] [-u user]\n\
+       %s [-d] -e [-f name]\n\
+       %s -H\n", __progname, __progname, __progname, __progname, __progname);
+#else
+			fprintf(stderr, "\
+Usage: %s [-dEiInv] [-s subject] [-c cc-addr] [-b bcc-addr] [-F] to-addr ...\n\
+       %*s [-sendmail-option ...]\n\
+       %s [-dEHiInNv] [-F] -f [name]\n\
+       %s [-dEHiInNv] [-F] [-u user]\n\
+       %s [-d] -e [-f name]\n", __progname, (int)strlen(__progname), "",
+				__progname, __progname, __progname);
+#endif
 			exit(1);
 		}
 	}
+#ifdef __APPLE__
 	if (ef != NULL) {
 		/* Check for optional mailbox file name. */
 		if (optind < argc) {
@@ -250,11 +336,21 @@ Usage: %s [-EiInv] [-s subject] [-c cc-addr] [-b bcc-addr] [-F] to-addr ...\n\
 		for (i = optind; argv[i]; i++)
 			to = cat(to, nalloc(argv[i], GTO));
 	}
+#else
+	for (i = optind; (argv[i] != NULL) && (*argv[i] != '-'); i++)
+		to = cat(to, nalloc(argv[i], GTO));
+	for (; argv[i] != NULL; i++)
+		smopts = cat(smopts, nalloc(argv[i], 0));
+#endif
 	/*
 	 * Check for inconsistent arguments.
 	 */
 	if (to == NULL && (subject != NULL || cc != NULL || bcc != NULL))
 		errx(1, "You must specify direct recipients with -s, -c, or -b.");
+#ifndef __APPLE__
+	if (ef != NULL && to != NULL)
+		errx(1, "Cannot give -f and people to send to.");
+#endif
 	tinit();
 	setscreensize();
 	input = stdin;
@@ -292,7 +388,7 @@ Usage: %s [-EiInv] [-s subject] [-c cc-addr] [-b bcc-addr] [-F] to-addr ...\n\
 		if (ef == NULL)
 			ef = "%";
 		if (setfile(ef) <= 0)
-			/* Either an error has occured, or no mail */
+			/* Either an error has occurred, or no mail */
 			exit(1);
 		else
 			exit(0);
@@ -311,11 +407,16 @@ Usage: %s [-EiInv] [-s subject] [-c cc-addr] [-b bcc-addr] [-F] to-addr ...\n\
 	if (setjmp(hdrjmp) == 0) {
 		if ((prevint = signal(SIGINT, SIG_IGN)) != SIG_IGN)
 			(void)signal(SIGINT, hdrstop);
-		if (value("quiet") == NULL) {
+		if (value("quiet") == NULL)
+#ifdef __APPLE__
+		{
+#endif
 			printf("Mail version %s.  Type ? for help.\n",
 				version);
-			announce();
+		announce();
+#ifdef __APPLE__
 		}
+#endif
 		(void)fflush(stdout);
 		(void)signal(SIGINT, prevint);
 	}
@@ -337,8 +438,7 @@ Usage: %s [-EiInv] [-s subject] [-c cc-addr] [-b bcc-addr] [-F] to-addr ...\n\
  */
 /*ARGSUSED*/
 void
-hdrstop(signo)
-	int signo;
+hdrstop(int signo __unused)
 {
 
 	(void)fflush(stdout);
@@ -355,7 +455,7 @@ hdrstop(signo)
  * Width is either 80 or ws_col;
  */
 void
-setscreensize()
+setscreensize(void)
 {
 	struct termios tbuf;
 	struct winsize ws;

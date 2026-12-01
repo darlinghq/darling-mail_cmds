@@ -1,4 +1,6 @@
-/*
+/*-
+ * SPDX-License-Identifier: BSD-3-Clause
+ *
  * Copyright (c) 1980, 1993
  *	The Regents of the University of California.  All rights reserved.
  *
@@ -10,11 +12,7 @@
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in the
  *    documentation and/or other materials provided with the distribution.
- * 3. All advertising materials mentioning features or use of this software
- *    must display the following acknowledgement:
- *	This product includes software developed by the University of
- *	California, Berkeley and its contributors.
- * 4. Neither the name of the University nor the names of its contributors
+ * 3. Neither the name of the University nor the names of its contributors
  *    may be used to endorse or promote products derived from this software
  *    without specific prior written permission.
  *
@@ -30,17 +28,6 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
  * SUCH DAMAGE.
  */
-
-#ifndef lint
-#if 0
-static char sccsid[] = "@(#)cmd2.c	8.1 (Berkeley) 6/6/93";
-#endif
-__attribute__((__used__))
-static const char rcsid[] =
-  "$FreeBSD: src/usr.bin/mail/cmd2.c,v 1.9 2002/06/30 05:25:06 obrien Exp $";
-#endif /* not lint */
-
-#include <sys/cdefs.h>
 
 #include "rcv.h"
 #include <sys/wait.h>
@@ -60,10 +47,10 @@ extern int wait_status;
  * If given as first command with no arguments, print first message.
  */
 int
-next(msgvec)
-	int *msgvec;
+next(void *v)
 {
 	struct message *mp;
+	int *msgvec = v;
 	int *ip, *ip2, list[2], mdot;
 
 	if (*msgvec != 0) {
@@ -81,12 +68,17 @@ next(msgvec)
 		 * message list which follows dot.
 		 */
 
-		for (ip = msgvec; *ip != 0; ip++) {
+		for (ip = msgvec; *ip != 0; ip++)
+#ifdef __APPLE__
+		{
 			if (!sawcom) /* don't skip current message if first command */
 				break;
+#endif
 			if (*ip > mdot)
 				break;
+#ifdef __APPLE__
 		}
+#endif
 		if (*ip == 0)
 			ip = msgvec;
 		ip2 = ip;
@@ -141,72 +133,71 @@ hitit:
  * so we can discard when the user quits.
  */
 int
-save(str)
-	char str[];
+save(void *v)
 {
+	char *str = v;
 
 	return (save1(str, 1, "save", saveignore));
 }
 
+#ifdef __APPLE__
 /*
  * Save a message list in a file named after author.  Mark the message as saved
  * so we can discard when the user quits.
  */
 int
-Capsave(str)
-	char str[];
+Capsave(void *str)
 {
 
 	return (save1(str, 1, "Save", saveignore));
 }
+#endif
 
 /*
  * Copy a message to a file without affected its saved-ness
  */
 int
-copycmd(str)
-	char str[];
+copycmd(void *v)
 {
+	char *str = v;
 
 	return (save1(str, 0, "copy", saveignore));
 }
 
+#ifdef __APPLE__
 /*
  * Copy a message to a file named after author without affected its saved-ness
  */
 int
-Capcopycmd(str)
-	char str[];
+Capcopycmd(void *v __unused)
 {
-
-#if 1
 	printf("Copy command is not yet implemented\n");
 	return (1);
-#else
-	return (save1(str, 0, "Copy", saveignore));
-#endif
 }
+#endif
 
 /*
  * Save/copy the indicated messages at the end of the passed file name.
  * If mark is true, mark the message "saved."
  */
 int
-save1(str, mark, cmd, ignore)
-	char str[];
-	int mark;
-	const char *cmd;
-	struct ignoretab *ignore;
+save1(char str[], int mark, const char *cmd, struct ignoretab *ignore)
 {
 	struct message *mp;
 	char *file;
 	const char *disp;
 	int f, *msgvec, *ip;
 	FILE *obuf;
+#ifdef __APPLE__
 	int doing_Save = !strcmp(cmd,"Save");
+#endif
 
 	msgvec = (int *)salloc((msgCount + 2) * sizeof(*msgvec));
+#ifdef __APPLE__
 	if ((file = snarf(str, &f, doing_Save)) == NULL)
+#else
+	if ((file = snarf(str, &f)) == NULL)
+#endif
 		return (1);
 	if (!f) {
 		*msgvec = first(0, MMNORM);
@@ -218,6 +209,7 @@ save1(str, mark, cmd, ignore)
 	}
 	if (f && getmsglist(str, msgvec, 0) < 0)
 		return (1);
+#ifdef __APPLE__
 	/* Save derives file name from author of first message: */
 	if (doing_Save) {
 	        char *rcv;
@@ -232,6 +224,7 @@ save1(str, mark, cmd, ignore)
 		}
 		file = rcv; /* use it as file name */
 	}
+#endif
 	if ((file = expand(file)) == NULL)
 		return (1);
 	printf("\"%s\" ", file);
@@ -268,9 +261,9 @@ save1(str, mark, cmd, ignore)
  * file name, minus header and trailing blank line.
  */
 int
-swrite(str)
-	char str[];
+swrite(void *v)
 {
+	char *str = v;
 
 	return (save1(str, 1, "write", ignoreall));
 }
@@ -285,10 +278,11 @@ swrite(str)
  */
 
 char *
-snarf(linebuf, flag, doing_Save)
-	char linebuf[];
-	int *flag;
-	int doing_Save;
+#ifdef __APPLE__
+snarf(char *linebuf, int *flag, int doing_Save)
+#else
+snarf(char *linebuf, int *flag)
+#endif
 {
 	char *cp;
 
@@ -310,17 +304,23 @@ snarf(linebuf, flag, doing_Save)
 	while (cp > linebuf && !isspace((unsigned char)*cp))
 		cp--;
 	if (*cp == '\0') {
+#ifdef __APPLE__
 		if (!doing_Save)
 			printf("No file specified: using MBOX.\n");
 		*flag = 0;	/* no message list found either */
 		return ("&");
+#else
+		printf("No file specified.\n");
+		return (NULL);
+#endif
 	}
-		
 	if (isspace((unsigned char)*cp))
 		*cp++ = '\0';
-	else {
-		if (!doing_Save) *flag = 0;
-	}
+	else
+#ifdef __APPLE__
+	if (!doing_Save)
+#endif
+		*flag = 0;
 	return (cp);
 }
 
@@ -328,9 +328,9 @@ snarf(linebuf, flag, doing_Save)
  * Delete messages.
  */
 int
-delete(msgvec)
-	int msgvec[];
+deletecmd(void *v)
 {
+	int *msgvec = v;
 
 	delm(msgvec);
 	return (0);
@@ -340,9 +340,9 @@ delete(msgvec)
  * Delete messages, then type the new dot.
  */
 int
-deltype(msgvec)
-	int msgvec[];
+deltype(void *v)
 {
+	int *msgvec = v;
 	int list[2];
 	int lastdot;
 
@@ -366,8 +366,7 @@ deltype(msgvec)
  * Internal interface.
  */
 int
-delm(msgvec)
-	int *msgvec;
+delm(int *msgvec)
 {
 	struct message *mp;
 	int *ip, last;
@@ -404,11 +403,11 @@ delm(msgvec)
  * Undelete the indicated messages.
  */
 int
-undelete_messages(msgvec)
-	int *msgvec;
+undeletecmd(void *v)
 {
-	struct message *mp;
+	int *msgvec = v;
 	int *ip;
+	struct message *mp;
 
 	for (ip = msgvec; *ip && ip-msgvec < msgCount; ip++) {
 		mp = &message[*ip - 1];
@@ -423,7 +422,7 @@ undelete_messages(msgvec)
  * Interactively dump core on "core"
  */
 int
-core()
+core(void *arg __unused)
 {
 	int pid;
 
@@ -449,9 +448,9 @@ core()
  * Clobber as many bytes of stack as the user requests.
  */
 int
-clobber(argv)
-	char **argv;
+clobber(void *arg)
 {
+	char **argv = arg;
 	int times;
 
 	if (argv[0] == 0)
@@ -466,8 +465,7 @@ clobber(argv)
  * Clobber the stack.
  */
 void
-clob1(n)
-	int n;
+clob1(int n)
 {
 	char buf[512];
 	char *cp;
@@ -484,9 +482,9 @@ clob1(n)
  * If no arguments, print the current list of retained fields.
  */
 int
-retfield(list)
-	char *list[];
+retfield(void *v)
 {
+	char **list = v;
 
 	return (ignore1(list, ignore + 1, "retained"));
 }
@@ -496,39 +494,36 @@ retfield(list)
  * If no arguments, print the current list of ignored fields.
  */
 int
-igfield(list)
-	char *list[];
+igfield(void *v)
 {
+	char **list = v;
 
 	return (ignore1(list, ignore, "ignored"));
 }
 
 int
-saveretfield(list)
-	char *list[];
+saveretfield(void *v)
 {
+	char **list = v;
 
 	return (ignore1(list, saveignore + 1, "retained"));
 }
 
 int
-saveigfield(list)
-	char *list[];
+saveigfield(void *v)
 {
+	char **list = v;
 
 	return (ignore1(list, saveignore, "ignored"));
 }
 
 int
-ignore1(list, tab, which)
-	char *list[];
-	struct ignoretab *tab;
-	const char *which;
+ignore1(char **list, struct ignoretab *tab, const char *which)
 {
 	char field[LINESIZE];
-	int h;
-	struct ignore *igp;
 	char **ap;
+	struct ignore *igp;
+	int h;
 
 	if (*list == NULL)
 		return (igshow(tab, which));
@@ -552,9 +547,7 @@ ignore1(list, tab, which)
  * Print out all currently retained fields.
  */
 int
-igshow(tab, which)
-	struct ignoretab *tab;
-	const char *which;
+igshow(struct ignoretab *tab, const char *which)
 {
 	int h;
 	struct ignore *igp;
@@ -580,8 +573,7 @@ igshow(tab, which)
  * Compare two names for sorting ignored field list.
  */
 int
-igcomp(l, r)
-	const void *l, *r;
+igcomp(const void *l, const void *r)
 {
 
 	return (strcmp(*(const char **)l, *(const char **)r));
